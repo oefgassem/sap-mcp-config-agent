@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SAP MCP Configuration Agent - architecture</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  svg { display: block; }
+  text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; fill: #1d2433; }
+  .title { font-size: 38px; font-weight: 700; letter-spacing: -0.5px; }
+  .sub { font-size: 20px; fill: #5a6478; }
+  .zone { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; fill: #5a6478; }
+  .h { font-size: 19px; font-weight: 700; }
+  .t { font-size: 15px; fill: #3b4457; }
+  .s { font-size: 13.5px; fill: #5a6478; }
+  .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; fill: #3b4457; }
+  .lab { font-size: 13px; font-weight: 600; fill: #3b4457; }
+  .num { font-size: 18px; font-weight: 700; fill: #ffffff; }
+  .sec { font-size: 22px; font-weight: 700; }
+  .stop { font-size: 14.5px; fill: #7a2a1d; }
+  .foot { font-size: 13.5px; fill: #7b8496; }
+</style>
+</head>
+<body>
+<svg width="1080" height="1350" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/>
+    </marker>
+    <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c8623f"/>
+    </marker>
+  </defs>
+
+  <rect width="1080" height="1350" fill="#ffffff"/>
+
+  <!-- Header -->
+  <text x="40" y="78" class="title">Configuring SAP from Claude with an MCP server</text>
+  <text x="40" y="114" class="sub">You decide and approve. The AI agent does the clicking. SAP stays the authority.</text>
+
+  <!-- Zones -->
+  <rect x="24" y="148" width="372" height="620" rx="18" fill="#fbf4f0" stroke="#efd9cd"/>
+  <rect x="412" y="148" width="256" height="620" rx="18" fill="#f3f6f9" stroke="#dde4ec"/>
+  <rect x="684" y="148" width="372" height="620" rx="18" fill="#eef4fb" stroke="#d3e2f3"/>
+  <text x="44" y="180" class="zone">MAC</text>
+  <text x="432" y="180" class="zone">RDP SHARED FOLDER</text>
+  <text x="704" y="180" class="zone">WINDOWS (RDP DESKTOP)</text>
+
+  <!-- MAC: You -->
+  <rect x="44" y="198" width="332" height="74" rx="12" fill="#ffffff" stroke="#e2c4b4"/>
+  <text x="64" y="229" class="h">You, the SAP consultant</text>
+  <text x="64" y="254" class="t">describe the goal · review · approve</text>
+
+  <!-- MAC: Claude Code -->
+  <rect x="44" y="318" width="332" height="80" rx="12" fill="#ffffff" stroke="#e2c4b4"/>
+  <rect x="44" y="318" width="6" height="80" rx="3" fill="#c8623f"/>
+  <text x="64" y="350" class="h">Claude Code</text>
+  <text x="64" y="376" class="t">plans, reads screens, follows AGENTS.md</text>
+
+  <!-- arrow You -> Claude -->
+  <line x1="210" y1="274" x2="210" y2="314" stroke="#4a5568" stroke-width="2" marker-end="url(#a)"/>
+  <text x="222" y="299" class="s">"create a company code…"</text>
+
+  <!-- arrow Claude <-> server -->
+  <line x1="150" y1="400" x2="150" y2="452" stroke="#4a5568" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="166" y="424" class="lab">MCP over stdio</text>
+  <text x="166" y="442" class="s">35 sap_* tools</text>
+
+  <!-- MAC: MCP server -->
+  <rect x="44" y="456" width="332" height="292" rx="12" fill="#ffffff" stroke="#e2c4b4"/>
+  <rect x="44" y="456" width="6" height="292" rx="3" fill="#c8623f"/>
+  <text x="64" y="488" class="h">sapagent MCP server</text>
+  <text x="64" y="510" class="s">Python, standard library only</text>
+  <g class="t">
+    <text x="64" y="545">• Sandbox allowlist, production refused</text>
+    <text x="64" y="574">• Mode ceiling: read → navigate → change</text>
+    <text x="64" y="603">• Approved packages (SHA-256)</text>
+    <text x="64" y="632">• Only declared values may be typed</text>
+    <text x="64" y="661">• Journal (SQLite) and recovery</text>
+    <text x="64" y="690">• Audit log with a hash chain</text>
+    <text x="64" y="719">• Config records and playbooks</text>
+  </g>
+
+  <!-- approval: dashed path from You to server, left gutter -->
+  <path d="M44,235 L32,235 L32,600 L40,600" fill="none" stroke="#c8623f" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ac)"/>
+  <rect x="25" y="352" width="15" height="214" fill="#fbf4f0"/>
+  <text x="0" y="0" class="lab" transform="translate(37,562) rotate(-90)" style="fill:#c8623f">approve in your own terminal</text>
+
+  <!-- BRIDGE -->
+  <rect x="428" y="198" width="224" height="74" rx="12" fill="#ffffff" stroke="#cfd8e3"/>
+  <text x="446" y="228" class="mono">~/SapBridge</text>
+  <text x="446" y="252" class="mono">⇄ \\tsclient\SapBridge</text>
+
+  <rect x="428" y="318" width="224" height="150" rx="12" fill="#ffffff" stroke="#cfd8e3"/>
+  <text x="446" y="346" class="lab">command</text>
+  <text x="446" y="368" class="mono">inbox/c0042.cmd.json</text>
+  <text x="446" y="408" class="lab">result + screen state</text>
+  <text x="446" y="430" class="mono">outbox/c0042.result.json</text>
+  <text x="446" y="452" class="mono">outbox/heartbeat.json</text>
+
+  <rect x="428" y="500" width="224" height="248" rx="12" fill="#ffffff" stroke="#cfd8e3"/>
+  <text x="446" y="530" class="h">Signed files only</text>
+  <g class="t">
+    <text x="446" y="562">• HMAC-SHA256</text>
+    <text x="446" y="590">• Expiry and replay checks</text>
+    <text x="446" y="618">• No network port opened</text>
+    <text x="446" y="646">• No SAP password stored</text>
+    <text x="446" y="674">• ~10 s per round trip,</text>
+    <text x="460" y="696">so whole forms are filled</text>
+    <text x="460" y="718">in one command</text>
+  </g>
+
+  <!-- arrows server <-> bridge <-> agent -->
+  <path d="M376,540 C402,540 402,362 424,362" fill="none" stroke="#4a5568" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M424,426 C396,426 400,600 380,600" fill="none" stroke="#4a5568" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="652" y1="362" x2="700" y2="362" stroke="#4a5568" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="700" y1="426" x2="656" y2="426" stroke="#4a5568" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- WINDOWS: PowerShell agent -->
+  <rect x="704" y="318" width="332" height="196" rx="12" fill="#ffffff" stroke="#b9cfe8"/>
+  <rect x="704" y="318" width="6" height="196" rx="3" fill="#2f6fb3"/>
+  <text x="724" y="350" class="h">PowerShell bridge agent</text>
+  <g class="t">
+    <text x="724" y="382">• Re-checks system and client</text>
+    <text x="736" y="402">on every command</text>
+    <text x="724" y="430">• Refuses delete, release, import</text>
+    <text x="724" y="458">• Ledger: nothing runs twice</text>
+    <text x="724" y="486">• Heartbeat every 3 seconds</text>
+  </g>
+
+  <line x1="870" y1="516" x2="870" y2="566" stroke="#4a5568" stroke-width="2" marker-end="url(#a)"/>
+  <text x="884" y="546" class="lab">SAP GUI Scripting API</text>
+
+  <rect x="704" y="570" width="332" height="80" rx="12" fill="#ffffff" stroke="#b9cfe8"/>
+  <text x="724" y="602" class="h">SAP GUI for Windows</text>
+  <text x="724" y="628" class="t">session already logged on by you</text>
+
+  <line x1="870" y1="652" x2="870" y2="680" stroke="#4a5568" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="704" y="684" width="332" height="64" rx="12" fill="#2f6fb3"/>
+  <text x="724" y="713" class="h" style="fill:#ffffff">S/4HANA sandbox</text>
+  <text x="724" y="736" class="s" style="fill:#dbe8f6">customizing through SAP GUI</text>
+
+  <rect x="704" y="198" width="332" height="74" rx="12" fill="#ffffff" stroke="#b9cfe8"/>
+  <text x="724" y="228" class="lab">Same desktop session as you</text>
+  <text x="724" y="252" class="t">You can watch every click live</text>
+
+  <!-- FLOW -->
+  <text x="40" y="822" class="sec">How one configuration change runs</text>
+
+  <g>
+    <rect x="24" y="842" width="334" height="118" rx="14" fill="#fbf4f0" stroke="#efd9cd"/>
+    <circle cx="56" cy="876" r="17" fill="#c8623f"/><text x="50" y="882" class="num">1</text>
+    <text x="84" y="882" class="h">Ask</text>
+    <text x="44" y="914" class="t">Describe the setup in plain words.</text>
+    <text x="44" y="938" class="t">Claude reads the live SAP screens.</text>
+
+    <rect x="373" y="842" width="334" height="118" rx="14" fill="#fbf4f0" stroke="#efd9cd"/>
+    <circle cx="405" cy="876" r="17" fill="#c8623f"/><text x="399" y="882" class="num">2</text>
+    <text x="433" y="882" class="h">Propose a package</text>
+    <text x="393" y="914" class="t">Exact values, transactions, transport,</text>
+    <text x="393" y="938" class="t">stop conditions and checks.</text>
+
+    <rect x="722" y="842" width="334" height="118" rx="14" fill="#fff4e8" stroke="#f1d3ae"/>
+    <circle cx="754" cy="876" r="17" fill="#b9731d"/><text x="748" y="882" class="num">3</text>
+    <text x="782" y="882" class="h">You approve</text>
+    <text x="742" y="914" class="t">Approval is by hash, in your terminal.</text>
+    <text x="742" y="938" class="t">The AI has no approval tool.</text>
+
+    <rect x="24" y="976" width="334" height="118" rx="14" fill="#eef4fb" stroke="#d3e2f3"/>
+    <circle cx="56" cy="1010" r="17" fill="#2f6fb3"/><text x="50" y="1016" class="num">4</text>
+    <text x="84" y="1016" class="h">Execute</text>
+    <text x="44" y="1048" class="t">Fill, save, assign the transport.</text>
+    <text x="44" y="1072" class="t">Never release or import it.</text>
+
+    <rect x="373" y="976" width="334" height="118" rx="14" fill="#eef4fb" stroke="#d3e2f3"/>
+    <circle cx="405" cy="1010" r="17" fill="#2f6fb3"/><text x="399" y="1016" class="num">5</text>
+    <text x="433" y="1016" class="h">Verify</text>
+    <text x="393" y="1048" class="t">Reopen the entry, compare values,</text>
+    <text x="393" y="1072" class="t">log old and new in the audit trail.</text>
+
+    <rect x="722" y="976" width="334" height="118" rx="14" fill="#eef4fb" stroke="#d3e2f3"/>
+    <circle cx="754" cy="1010" r="17" fill="#2f6fb3"/><text x="748" y="1016" class="num">6</text>
+    <text x="782" y="1016" class="h">Document</text>
+    <text x="742" y="1048" class="t">A Markdown configuration record</text>
+    <text x="742" y="1072" class="t">with screens, values and run id.</text>
+  </g>
+
+  <!-- Stop bar -->
+  <rect x="24" y="1112" width="1032" height="128" rx="14" fill="#fdf1ee" stroke="#f0c9bf"/>
+  <text x="44" y="1146" class="h" style="fill:#7a2a1d">It stops and hands control back to you when it sees</text>
+  <text x="44" y="1180" class="stop">• a production sign   • a value that was not approved   • a key that already exists</text>
+  <text x="44" y="1208" class="stop">• a data-loss or cross-client dialog   • an authorization error or dump   • any outcome it cannot confirm</text>
+
+  <!-- Footer -->
+  <line x1="40" y1="1276" x2="1040" y2="1276" stroke="#e5e8ee"/>
+  <text x="40" y="1308" class="foot">Claude Code · MCP · Python (standard library only) · PowerShell · SAP GUI Scripting · S/4HANA sandbox</text>
+</svg>
+</body>
+</html>

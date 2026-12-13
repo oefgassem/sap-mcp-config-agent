@@ -1,0 +1,35 @@
+# SAP Autonomous Configuration Agent - server policy (macOS side).
+# Copy to config/policy.toml and adapt. Relative paths are relative to this file.
+# Keep state_dir and key_file OUTSIDE the agent workspace so the agent sandbox
+# cannot rewrite approvals, the journal or the audit log.
+
+[server]
+bridge_dir = "~/SapBridge"              # the folder redirected into RDP (\\tsclient\SapBridge)
+state_dir = "~/.sapagent"               # journal, audit log, approvals, generated docs
+key_file = "~/.sapagent/bridge.key"     # HMAC key; copy once to %LOCALAPPDATA%\SapBridge\bridge.key
+packages_dir = "../packages"
+playbooks_dir = "../playbooks"
+max_mode = "navigate"                   # read | navigate | change   (Phase 1 = read, Phase 2 = navigate, Phase 3+ = change)
+command_timeout_s = 30
+result_grace_s = 10
+read_retries = 2                        # read-only commands only; changes are never blindly retried
+max_retries_per_step = 3                # failures of the same step inside a run before the run halts
+max_tree_nodes = 2500
+
+# Only these system/client pairs can ever be selected. Everything else is refused.
+[[systems]]
+sid = "S4D"
+client = "100"
+role = "sandbox"
+description = "S/4HANA sandbox"
+
+[safety]
+production_sids = ["PRD", "P01", "PS4"]
+# Optional: restrict navigation outside runs to these transactions (empty = any non-blocked tcode).
+navigate_allowlist = []
+# Transactions where F8/execute is allowed (display/reporting); a run also allows its package's tcodes.
+execute_allowed_transactions = ["SE16", "SE16H", "SE16N", "SE11", "SM30", "SPRO"]
+# The built-in lists can be extended (never shortened) with extra_* keys:
+extra_blocked_transactions = []
+extra_deny_patterns = []
+extra_halt_patterns = []

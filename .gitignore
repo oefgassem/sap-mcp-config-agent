@@ -1,0 +1,21 @@
+# local configuration and runtime state
+config/policy.toml
+*.key
+.sapagent/
+state/
+
+# agent-generated drafts and your own packages
+playbooks/drafts/
+packages/proposed/
+packages/drafts/
+packages/local/
+
+# personal notes
+linkedin/
+
+# python / os
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.DS_Store

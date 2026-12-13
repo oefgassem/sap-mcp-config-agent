@@ -1,0 +1,11 @@
+{
+  "title": "Read-only discovery of a customizing activity (Phase 1)",
+  "transactions": [],
+  "steps": [
+    {"intent": "health", "tool": "sap_agent_status"},
+    {"intent": "sessions", "tool": "sap_list_sessions", "notes": "Pick the session whose policy is approved_sandbox."},
+    {"intent": "bind", "tool": "sap_select_session", "notes": "Pass the SID/client the user told you; never guess."},
+    {"intent": "inspect", "tool": "sap_get_screen", "detail": "summary"},
+    {"intent": "messages", "tool": "sap_get_messages"}
+  ]
+}

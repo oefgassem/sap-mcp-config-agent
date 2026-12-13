@@ -1,0 +1,82 @@
+# Example package: create company code DM02 and set its global parameters.
+#
+# BEFORE APPROVING: replace every value marked CONFIRM with your own decision,
+# then check the technical field names on your release (ask Codex to run
+# sap_get_screen on OX02 "New Entries" and OBY6 and compare). If a name
+# differs, the agent will refuse the value and stop, which is safe but wastes a run.
+#
+# Approve in your own terminal:
+#   PYTHONPATH=src python3 -m sapagent --config config/policy.toml approve packages/examples/create-company-code-dm02.toml
+
+[package]
+id = "CC-DM02-CREATE"
+title = "Create company code DM02 (DM02 Demo Operations, DZ/DZD) and global parameters"
+description = """
+Define company code DM02 with OX02 (view V_T001) including its address, then
+maintain global parameters with OBY6: chart of accounts JVCA, fiscal year
+variant K4, posting period variant and field status variant.
+Out of scope (separate packages): assignment to controlling area (OX19),
+company (OX15), credit control area, plants, document number ranges (FBN1),
+posting periods (OB52), tolerance groups.
+"""
+sid = "S4H"            # CONFIRM: your sandbox SID
+client = "100"         # CONFIRM: your sandbox client
+transactions = ["OX02", "OBY6", "SE16N"]
+max_saves = 2          # one save in OX02, one in OBY6
+max_commands = 300
+expires = "2027-03-31"
+
+[transport]
+request = "S4DK900123"  # CONFIRM: an existing, modifiable customizing request you own
+allow_create = false
+
+# --- Change 1: OX02 New Entries -------------------------------------------
+[[changes]]
+object = "Company code (V_T001) via OX02"
+key = "DM02"
+description = "Basic company code record"
+fields = { "V_T001-BUKRS" = "DM02", "V_T001-BUTXT" = "DM02 Demo Operations", "V_T001-ORT01" = "Algiers", "V_T001-LAND1" = "DZ", "V_T001-WAERS" = "DZD", "V_T001-SPRAS" = "EN" }
+verify = { transaction = "OX02", fields = { "V_T001-BUKRS" = "DM02", "V_T001-LAND1" = "DZ", "V_T001-WAERS" = "DZD" } }
+
+# --- Change 1b: the address dialog OX02 opens on save ----------------------
+[[changes]]
+object = "Company code address (ADDR1_DATA)"
+key = "DM02-ADDRESS"
+description = "Address entered in the dialog shown when saving OX02"
+fields = { "ADDR1_DATA-NAME1" = "DM02 Demo Operations", "ADDR1_DATA-SORT1" = "DM02", "ADDR1_DATA-CITY1" = "Algiers", "ADDR1_DATA-POST_CODE1" = "16000", "ADDR1_DATA-COUNTRY" = "DZ", "ADDR1_DATA-LANGU" = "EN" }
+
+# --- Change 2: OBY6 global parameters -------------------------------------
+[[changes]]
+object = "Company code global data (T001) via OBY6"
+key = "DM02-GLOBAL"
+description = "Chart of accounts, fiscal year, posting periods, field status"
+fields = { "T001-KTOPL" = "JVCA", "T001-PERIV" = "K4", "T001-OPVAR" = "0001", "T001-FSTVA" = "0001" }   # CONFIRM OPVAR / FSTVA
+verify = { transaction = "OBY6", fields = { "T001-KTOPL" = "JVCA", "T001-PERIV" = "K4" } }
+
+[values]
+allowed = ["DM02", "T001"]   # position/search on DM02, table name for SE16N display
+
+[[decisions]]
+question = "Create from scratch or copy an existing company code (EC01)?"
+answer = "Create from scratch with OX02. EC01 copies many dependent tables and is out of scope."
+
+[[decisions]]
+question = "Country and local currency"
+answer = "DZ / DZD"
+
+[[decisions]]
+question = "Chart of accounts and fiscal year variant"
+answer = "JVCA and K4, same as OP01"
+
+[[decisions]]
+question = "Posting period variant and field status variant"
+answer = "0001 / 0001 (CONFIRM: or reuse OP01's variants)"
+
+[stop_conditions]
+conditions = [
+  "DM02 already exists",
+  "SAP asks for any value not declared in this package (e.g. extra address fields, VAT number)",
+  "JVCA, K4 or the variants do not exist (F4 shows no such entry)",
+  "A cross-client or authorization message appears",
+  "The transport dialog does not accept the request above",
+]

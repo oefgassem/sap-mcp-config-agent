@@ -1,0 +1,53 @@
+# Configuration package: the unit a human approves.
+# Approve with:  sapagent approve packages/examples/payment-terms-z030.toml
+# Any edit to this file after approval invalidates the approval (SHA-256 check).
+
+[package]
+id = "PT-Z030"
+title = "Create payment terms Z030 (net 30 days)"
+description = """
+Create payment term Z030 with
+document-date baseline, net 30 days, no cash discount, usable for customers
+and suppliers. Reuse is NOT decided here: if Z030 already exists the agent stops.
+"""
+sid = "S4D"            # must match the selected session exactly
+client = "100"
+transactions = ["OBB8", "SE16"]
+max_saves = 1
+max_commands = 200
+expires = "2027-03-31"
+
+[transport]
+request = "S4DK900123"  # an existing, modifiable customizing request you own. Never released by the agent.
+allow_create = false
+
+[[changes]]
+object = "Terms of payment (V_T052)"
+key = "Z030"
+description = "Net 30 days"
+fields = { "V_T052-ZTERM" = "Z030", "V_T052-TEXT1" = "Net 30 days", "V_T052-ZTAG1" = "30", "V_T052-ZPRZ1" = "0" }
+verify = { transaction = "OBB8", fields = { "V_T052-ZTERM" = "Z030", "V_T052-ZTAG1" = "30" } }
+
+[values]
+# Additional literals the agent may type (selection keys, search terms).
+allowed = ["Z030", "T052"]
+
+[[decisions]]
+question = "Baseline date"
+answer = "Document date"
+
+[[decisions]]
+question = "Account types"
+answer = "Customer and supplier"
+
+[[decisions]]
+question = "Z030 already exists"
+answer = "Stop and report; do not overwrite or reuse without a new package"
+
+[stop_conditions]
+conditions = [
+  "Z030 exists already",
+  "SAP shows a cross-client warning",
+  "The transport dialog does not accept S4DK900123",
+  "Any field needs a value not declared above",
+]

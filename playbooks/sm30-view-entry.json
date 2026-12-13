@@ -1,0 +1,26 @@
+{
+  "title": "Create an entry in a maintenance view (SM30-style: OBB8, OBA3, OB57, ...)",
+  "transactions": ["OBB8", "OBA3", "OBA4", "OB57", "SM30"],
+  "parameters": ["key", "fields"],
+  "preconditions": [
+    "Session selected and verified (sap_select_session)",
+    "Approved package covering the transaction, key, every value and the transport request",
+    "Run started with sap_begin_run"
+  ],
+  "steps": [
+    {"intent": "open_transaction", "tool": "sap_start_transaction", "notes": "From SAP Easy Access."},
+    {"intent": "check_existing", "tool": "sap_table", "action": "read",
+     "notes": "Read the overview table; scroll with action=scroll. If the key exists: STOP (business decision)."},
+    {"intent": "new_entries", "tool": "sap_find_controls", "query": "New Entries", "then": "sap_press"},
+    {"intent": "enter_values", "tool": "sap_set_text",
+     "notes": "Resolve each field by technical name (V_T052-ZTERM) or label with sap_find_controls; use only package values."},
+    {"intent": "set_indicators", "tool": "sap_set_checkbox / sap_select", "notes": "Only indicators decided in the package."},
+    {"intent": "save", "tool": "sap_send_key", "key": "save"},
+    {"intent": "transport", "tool": "sap_assign_transport", "notes": "Only if the request dialog appears."},
+    {"intent": "confirm_message", "tool": "sap_get_messages", "expect": "type S, e.g. 'Data was saved'"},
+    {"intent": "checkpoint", "tool": "sap_checkpoint", "completed_changes": ["{key}"]},
+    {"intent": "verify", "tool": "sap_verify_fields", "notes": "Leave, reopen the entry and compare against the package verify block."},
+    {"intent": "document", "tool": "sap_end_run then sap_generate_documentation"}
+  ],
+  "stop_if": ["key already exists", "cross-client warning", "authorization message", "any undeclared value needed"]
+}

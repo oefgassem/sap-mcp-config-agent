@@ -1,0 +1,16 @@
+[project]
+name = "sap-config-agent"
+version = "0.1.0"
+description = "MCP server that lets an AI agent (Claude Code, Codex) drive an authenticated SAP GUI session in RDP within an approved sandbox scope"
+requires-python = ">=3.11"
+dependencies = []          # standard library only: tomllib, sqlite3, hmac, json
+
+[project.scripts]
+sapagent = "sapagent.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
