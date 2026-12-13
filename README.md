@@ -2,11 +2,11 @@
 
 An MCP server that lets an AI agent (Claude Code, Codex or any MCP client) configure an SAP S/4HANA **sandbox** through the SAP GUI session you already logged on to. It works only inside a configuration package you have approved, and keeps a full audit trail, recovery and documentation.
 
-![Architecture](docs/architecture.png)
+![Architecture](docs/architecture-wide.png)
 
 ## How it works
 
-- **MCP server (macOS):** a Python server with no third-party dependencies (`src/sapagent`). It exposes 35 `sap_*` tools and owns the policy, the approved packages, the journal, the hash-chained audit log, generated documentation and playbooks.
+- **MCP server (your computer):** a Python server with no third-party dependencies (`src/sapagent`). It exposes 35 `sap_*` tools and owns the policy, the approved packages, the journal, the hash-chained audit log, generated documentation and playbooks.
 - **Bridge agent (Windows):** a resident PowerShell agent (`windows/SapBridgeAgent.ps1`) that drives SAP GUI through the official SAP GUI Scripting API, in the same desktop session as the human.
 - **Channel:** HMAC-signed JSON command and result files in an RDP-redirected folder (`~/SapBridge` ⇄ `\\tsclient\SapBridge`). No network port is opened, and no SAP credentials are stored anywhere.
 
@@ -18,6 +18,10 @@ A typical change looks like this:
 4. Anything unexpected halts the run for a human: production signs, undeclared values, existing keys, cross-client or data-loss dialogs, authorization errors, dumps, or unclear outcomes.
 
 Transports are only ever assigned. They are never released or imported.
+
+## Tested setup
+
+I built and tested it with the MCP server and Claude Code running on a Mac, connected over RDP (Microsoft Windows App) to a Windows desktop with SAP GUI for Windows logged on to an S/4HANA sandbox. The server is plain Python with no platform-specific code, so it should also run on Linux or Windows, but those have not been tested.
 
 ## Guardrails
 

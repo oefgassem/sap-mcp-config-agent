@@ -5,8 +5,8 @@
   to an SAP GUI that you logged on to yourself.
 
 .DESCRIPTION
-  Polls <BridgeRoot>\inbox for HMAC-signed JSON commands written by the macOS
-  MCP server, runs a fixed set of SAP GUI Scripting operations against the
+  Polls <BridgeRoot>\inbox for HMAC-signed JSON commands written by the
+  MCP server on your computer, runs a fixed set of SAP GUI Scripting operations against the
   already authenticated session and writes signed JSON results to
   <BridgeRoot>\outbox.
 
@@ -212,7 +212,7 @@ function ConvertTo-Envelope($Obj, [byte[]]$Key) {
 function Write-ShareFile([string]$Path, [string]$Text) {
     # Over RDP redirection, deleting or renaming files on \\tsclient takes seconds
     # to become visible, while creating files is immediate. So the agent only ever
-    # creates files there; the macOS side reads (retrying partial JSON) and cleans up.
+    # creates files there; the MCP server side reads (retrying partial JSON) and cleans up.
     [System.IO.File]::WriteAllText($Path, $Text, (New-Object System.Text.UTF8Encoding $false))
 }
 
@@ -867,9 +867,9 @@ function Invoke-InboxFile([string]$Path, [byte[]]$Key, [string]$ProcessingDir, [
     }
     if (-not $isMailbox) { $script:SeenFiles[$name] = $true }
     $cid = [string]$cmd.command_id
-    if ($script:Seen.ContainsKey($cid)) { return }   # already handled; the Mac removes it
+    if ($script:Seen.ContainsKey($cid)) { return }   # already handled; the MCP server removes it
     $script:Seen[$cid] = $true
-    # Claim by creating outbox/<id>.claim, then make sure the Mac has not withdrawn
+    # Claim by creating outbox/<id>.claim, then make sure the MCP server has not withdrawn
     # the command in the meantime. Nothing is ever deleted on the share.
     Write-ShareFile (Join-Path (Join-Path $BridgeRoot 'outbox') "$cid.claim") (Get-UtcStamp)
     $still = $false
@@ -919,7 +919,7 @@ function Start-Agent {
             try { Write-Heartbeat $key '' } catch { Write-AgentLog "heartbeat failed: $($_.Exception.Message)" }
             $lastHb = Get-Date
         }
-        # Fastest path: inbox/next.cmd.json always exists and the Mac overwrites
+        # Fastest path: inbox/next.cmd.json always exists and the MCP server overwrites
         # it per command; changed content of a known file shows up sooner over
         # RDP than a new file name.
         $mbText = $null
@@ -929,7 +929,7 @@ function Start-Agent {
             Invoke-InboxFile $mailbox $key $processing $mbText
             continue
         }
-        # Next fast path: the Mac numbers commands, so check for the next name
+        # Next fast path: the MCP server numbers commands, so check for the next name
         # (~0.5 s over RDP) instead of listing the folder (3-6 s).
         $next = Join-Path $inbox ('c{0:D8}.cmd.json' -f $script:NextSeq)
         $found = $false

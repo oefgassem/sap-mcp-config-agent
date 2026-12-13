@@ -1,8 +1,8 @@
 """File-based transport over the RDP redirected folder.
 
-Layout of the shared folder (macOS path, seen as \\\\tsclient\\<name> on Windows):
-  inbox/<command_id>.cmd.json       written by macOS, consumed (moved) by the agent
-  outbox/<command_id>.result.json   written by the agent, consumed by macOS
+Layout of the shared folder (local path on your computer, seen as \\\\tsclient\\<name> on Windows):
+  inbox/<command_id>.cmd.json       written by the MCP server, consumed (moved) by the agent
+  outbox/<command_id>.result.json   written by the agent, consumed by the MCP server
   outbox/agent.heartbeat.json       rewritten by the agent every few seconds
 All writes go to a temporary name first and are renamed into place.
 """

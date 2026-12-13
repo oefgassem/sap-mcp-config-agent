@@ -1,4 +1,4 @@
-# SAP Autonomous Configuration Agent - server policy (macOS side).
+# SAP Autonomous Configuration Agent - server policy (your computer, MCP server side).
 # Copy to config/policy.toml and adapt. Relative paths are relative to this file.
 # Keep state_dir and key_file OUTSIDE the agent workspace so the agent sandbox
 # cannot rewrite approvals, the journal or the audit log.

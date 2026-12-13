@@ -35,7 +35,7 @@ TOOLS: dict[str, tuple[str, dict]] = {
               obj({"id": S}, ["id"])),
     "send_key": ("Send a named key: enter, help, choose, back, value_help, execute, save, cancel, exit, find, first_page, page_up, page_down, last_page.",
                  obj({"key": S, "window": S}, ["key"])),
-    "screenshot": ("Save SAP GUI's own capture of a window (read-only) to the bridge folder's screenshots/<name>.png on the Mac. Use a short evidence id as name, e.g. CFG-001.",
+    "screenshot": ("Save SAP GUI's own capture of a window (read-only) to the bridge folder's screenshots/<name>.png on your computer. Use a short evidence id as name, e.g. CFG-001.",
                    obj({"name": {"type": "string"}, "window": {"type": "string"}}, ["name"])),
     "fill_form": ("Several actions in ONE round trip (each round trip costs ~25 s over RDP): steps = [{action: set_text|set_checkbox|set_combo|select|focus|press|key|read_screen|read_grid|read_control|screenshot, id, name, value|selected|key|window|columns|row_count}]. End with read_screen to get the resulting screen without another call. Each step is checked like the single tools; execution stops at the first error or blocked step; a save is allowed only as the last step of an approved run.",
                   obj({"steps": {"type": "array", "items": {"type": "object"}}}, ["steps"])),

@@ -1,7 +1,7 @@
 # Architecture and protocol
 
 ```
- macOS                                             Windows (RDP desktop, same user as SAP GUI)
+ Your computer                                     Windows (RDP desktop, same user as SAP GUI)
 ┌─────────────┐  stdio   ┌──────────────────────┐   ~/SapBridge  ⇄  \\tsclient\SapBridge   ┌───────────────────────┐
 │ Codex       │ ───MCP──▶│ sapagent serve       │ ── inbox/<id>.cmd.json ───────────────▶ │ SapBridgeAgent.ps1    │
 │ + AGENTS.md │ ◀────────│  policy · packages   │ ◀─ outbox/<id>.result.json ──────────── │  ledger · guards      │
@@ -30,7 +30,7 @@
 
 **File discipline over RDP.** Deleting or renaming a file on `\\tsclient` takes seconds to become visible, and PowerShell's own delete cmdlets stop to ask for confirmation there. So the Windows agent only ever *creates* files on the share: it claims a command by writing `outbox/<id>.claim`, re-checks that the command is still in the inbox, runs it, and writes `outbox/<id>.result.json` in place. Heartbeats are new files named `agent.heartbeat.<UTC stamp>.json`.
 
-**Speed over RDP.** Measured on the target desktop: listing the shared inbox takes 3–6 s, checking one file name about 0.5 s, and a file created on the Mac becomes visible on Windows after 7–8 s. So the Mac numbers commands (`inbox/c00000001.cmd.json`, …, counter in `.mac-seq`). The agent checks for the next number in a tight loop and lists the folder only every 15 s as a safety net. Expect about 10 s per round trip. `sap_fill_form` sends up to 40 screen actions in one round trip; each step is checked and audited exactly like a single action, and a save may only be the last step. The macOS side does all cleanup locally. Ids already in the agent's ledger, or already seen since it started, are never run again.
+**Speed over RDP.** Measured on the target desktop: listing the shared inbox takes 3–6 s, checking one file name about 0.5 s, and a file created on your computer becomes visible on Windows after 7–8 s. So the MCP server numbers commands (`inbox/c00000001.cmd.json`, …, counter in `.mac-seq`). The agent checks for the next number in a tight loop and lists the folder only every 15 s as a safety net. Expect about 10 s per round trip. `sap_fill_form` sends up to 40 screen actions in one round trip; each step is checked and audited exactly like a single action, and a save may only be the last step. The MCP server side does all cleanup locally. Ids already in the agent's ledger, or already seen since it started, are never run again.
 
 Each file is `{"v":1,"payload":"<base64 JSON>","hmac":"<hex HMAC-SHA256(key, payload bytes)>"}`. Signing the base64-decoded bytes means neither side has to canonicalize JSON.
 

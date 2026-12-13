@@ -2,12 +2,12 @@
 
 You need:
 
-- **macOS:** Python 3.11 or later. No third-party packages are needed.
-- **Windows:** the Windows desktop reached through RDP (Microsoft "Windows App" on the Mac). Windows PowerShell 5.1, SAP GUI for Windows with scripting available, and an SAP logon that you complete yourself.
+- **Your computer:** Python 3.11 or later. No third-party packages are needed.
+- **Windows:** the Windows desktop reached through RDP (for example Microsoft "Windows App" on a Mac, or Remote Desktop Connection). Windows PowerShell 5.1, SAP GUI for Windows with scripting available, and an SAP logon that you complete yourself.
 
 Do every step that touches SAP or Windows security yourself, with the permissions you already have. If any step is blocked by policy (folder redirection, script execution, SAP scripting), stop and ask your administrator. Do not change the setting yourself.
 
-## 1. macOS: server and key
+## 1. Your computer: server and key
 
 ```bash
 cd sap-mcp-config-agent

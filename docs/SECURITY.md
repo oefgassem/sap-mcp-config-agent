@@ -2,7 +2,7 @@
 
 ## What is enforced where
 
-| Control | Server (macOS) | Agent (Windows) |
+| Control | Server (your computer) | Agent (Windows) |
 |---|---|---|
 | Only approved sandbox SID/client; production SIDs refused | ✓ select and every result | ✓ `-AllowedSystems`, and SID/client re-checked on every command |
 | Mode ceiling (`read` / `navigate` / `change`) | ✓ | – |
@@ -24,7 +24,7 @@
 
 ## Honest limits
 
-- On one Mac user account, an AI agent with unrestricted shell access could read the bridge key or run the CLI. The protections here stop mistakes and misreadings. They do not stop an agent that deliberately sets out to defeat them. Run the agent in a restricted (workspace-write) sandbox, keep `~/.sapagent` outside the workspace, and treat AGENTS.md as binding. For stronger separation, run the MCP server as a different macOS user.
+- On one user account, an AI agent with unrestricted shell access could read the bridge key or run the CLI. The protections here stop mistakes and misreadings. They do not stop an agent that deliberately sets out to defeat them. Run the agent in a restricted (workspace-write) sandbox, keep `~/.sapagent` outside the workspace, and treat AGENTS.md as binding. For stronger separation, run the MCP server as a different operating-system user.
 - The value-scope check matches on technical field names. Grid and table cells are checked against the package's overall list of allowed values, not per column.
 - SAP itself remains the authority. Authorizations, scripting parameters and change logs (table logging, SCU3, transport logs) still apply. This tool's audit log adds to them and does not replace them.
 - Field names and message numbers in the mock and the diagnostics are illustrative. Check them in your release before relying on numbers.

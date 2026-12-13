@@ -25,7 +25,7 @@ def _interactive_confirm(prompt: str, expected: str, force_tty: bool = True) -> 
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="sapagent", description="SAP Autonomous Configuration Agent (macOS side)")
+    ap = argparse.ArgumentParser(prog="sapagent", description="SAP Autonomous Configuration Agent (MCP server side)")
     ap.add_argument("--config", default=DEFAULT_CONFIG)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("serve", help="run the MCP server on stdio (used by the MCP client, e.g. Claude Code or Codex)")

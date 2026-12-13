@@ -2,7 +2,7 @@
 
 It implements the same protocol (signed envelopes, ledger-based duplicate
 protection, expiry, target re-validation, guard checks, hard denies), so the
-macOS server is tested end to end without Windows.
+MCP server is tested end to end without Windows.
 """
 from __future__ import annotations
 
